@@ -6,6 +6,8 @@ from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
+from capaggregator.home.views import integrations
+
 from .views import health
 
 urlpatterns = [
@@ -19,6 +21,9 @@ urlpatterns = [
     path("alerts/", include("capaggregator.alerts.urls")),
     # Explorer SPA shell — everything under /explorer/ is routed client-side
     re_path(r"^explorer/", include("capaggregator.home.urls")),
+    # Code-defined how-to page for consuming sites; routed ahead of Wagtail, so
+    # the slug "integrations" is not available to Wagtail pages
+    path("integrations/", integrations, name="integrations"),
     path("", include(wagtail_urls)),
 ]
 

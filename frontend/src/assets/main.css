@@ -191,6 +191,53 @@
     @apply text-xs font-semibold tracking-wide text-muted-foreground uppercase;
   }
 
+  /* Integrations page: reference tables, copyable values and numbered steps */
+  .doc-section {
+    @apply flex scroll-mt-6 flex-col gap-6;
+  }
+  .doc-table-wrap {
+    @apply overflow-x-auto rounded-lg border border-border;
+  }
+  .doc-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .doc-table th {
+    @apply border-b border-border bg-muted px-3 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase;
+  }
+  .doc-table td {
+    @apply border-b border-border/60 px-3 py-2 align-top;
+  }
+  .doc-table tr:last-child td {
+    @apply border-b-0;
+  }
+  .doc-code {
+    @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] break-words;
+  }
+  .doc-copy-row {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .doc-copy-button {
+    @apply shrink-0 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground;
+  }
+  .doc-code-block {
+    @apply max-h-96 overflow-auto rounded-lg border border-border bg-muted p-4 font-mono text-xs leading-relaxed;
+  }
+  .doc-steps {
+    @apply flex list-decimal flex-col gap-6 pl-5 marker:font-semibold marker:text-muted-foreground;
+  }
+  .doc-fields {
+    @apply mt-2 flex flex-col gap-2 text-sm;
+  }
+  .doc-fields dt {
+    @apply font-semibold;
+  }
+  .doc-fields dd {
+    @apply text-muted-foreground;
+  }
+  .doc-notes {
+    @apply flex list-disc flex-col gap-2 pl-5 text-sm;
+  }
+
   /* Homepage stat cards: severity/status dot rows */
   .stat-severity {
     @apply inline-flex items-center gap-1.5 text-sm font-medium;

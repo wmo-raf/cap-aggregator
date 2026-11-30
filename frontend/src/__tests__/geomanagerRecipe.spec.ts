@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import recipe from "../../geomanager/render-layers.json";
+import recipe from "../../../src/capaggregator/home/integrations/render-layers.json";
 import { alertLayers } from "@/lib/alertLayers";
 
 /**
- * docs/geomanager-layer.md tells a geomanager admin to paste
- * frontend/geomanager/render-layers.json into a Vector Tile Layer. External
+ * The /integrations/ page tells a geomanager admin to paste
+ * src/capaggregator/home/integrations/render-layers.json (rendered on the
+ * page) into a Vector Tile Layer. External
  * sites should look like our own map, so the recipe must be our layer specs
  * minus the two keys geomanager's viewer owns.
  */

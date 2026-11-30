@@ -1,8 +1,14 @@
 # Alert tiles — public contract
 
-The resolved-alert vector tiles are consumed by sites we don't control (see
-[geomanager-layer.md](geomanager-layer.md)). They style layers and build popups
-against the names below, so a rename breaks them silently.
+The resolved-alert vector tiles are consumed by sites we don't control. They
+style layers and build popups against the names below, so a rename breaks them
+silently.
+
+The consumer-facing copy of this contract, and the recipe for adding the layer
+to a geomanager site, is the public `/integrations/` page
+(`src/capaggregator/home/integrations/` for its content,
+`home/templates/capagg_home/integrations.html` for its layout). **Keep the two
+in step:** a property or param added here must be added there.
 
 **Rule: changes are additive only.** New properties, new query params and new
 layers are fine. Renaming or removing anything listed here, or changing a
