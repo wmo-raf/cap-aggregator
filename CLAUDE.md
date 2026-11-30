@@ -46,7 +46,7 @@ short DB label (`capagg_*`); cross-app FKs reference by that label string.
 - `geocodes/` — versioned geocode registry + resolver (schemes valid at alert time)
 - `tiles/` — management command that creates the `capagg_alerts_tile()` Martin function
 - `api/` — DRF search, histogram, SSE live stream
-- `home/` — Wagtail pages + Vue SPA shell
+- `home/` — Wagtail pages + Vue SPA shell + the public `/integrations/` page
 
 ## Build / test / run
 
@@ -104,9 +104,11 @@ Check these when the task touches the relevant area:
   are still aspirational.
 - **[docs/tile-contract.md](docs/tile-contract.md)** — Read before changing the
   tile function, its query params or properties. External sites build against
-  them; changes must be additive. [docs/geomanager-layer.md](docs/geomanager-layer.md)
-  is the recipe for adding the layer to a geomanager site, and
-  `frontend/geomanager/render-layers.json` (kept in step with our own map style
-  by a Vitest spec) is what admins paste.
+  them; changes must be additive. The public `/integrations/` page (one
+  code-defined page, a section per integration; content in
+  `home/integrations/`, layout in `capagg_home/integrations.html`) repeats the
+  contract for consumers and holds the geomanager recipe, so update it with the
+  contract. `home/integrations/render-layers.json` (kept in step with our own
+  map style by a Vitest spec) is what geomanager admins paste.
 - **[README.md](README.md)** — quick start and how an NMHS connects a cap-composer
   instance (creating a Source Authority, issuing MQTT credentials).

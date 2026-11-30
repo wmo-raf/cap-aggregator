@@ -255,8 +255,8 @@ GET /tiles/alerts/{z}/{x}/{y}
 ```
 
 `status` defaults to `Actual`. The URL, layer names, properties and params are a public contract
-for external map sites — see [tile-contract.md](tile-contract.md) and, for geomanager/ClimWeb,
-[geomanager-layer.md](geomanager-layer.md).
+for external map sites — see [tile-contract.md](tile-contract.md) and the public `/integrations/`
+page, which carries the geomanager/ClimWeb recipe.
 
 `capagg_alerts_tile(z, x, y, query_params json)` selects from `ResolvedAlert` where
 `tstzrange(effective, expires) @> t` plus filters, chooses `geom_z5/geom_z8/geom` by zoom, and

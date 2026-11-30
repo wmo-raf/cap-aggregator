@@ -18,9 +18,9 @@ instances (and any CAP ATOM/RSS feed) into one authoritative, queryable, visual 
 
 See [docs/design.md](docs/design.md) for the full design.
 
-To show the alerts on a geomanager / ClimWeb map, see
-[docs/geomanager-layer.md](docs/geomanager-layer.md); the tile URL, layers and properties external
-sites can rely on are in [docs/tile-contract.md](docs/tile-contract.md).
+To show the alerts on your own site (a geomanager / ClimWeb map layer, or any MapLibre client), open
+the **Integrations** page of a running aggregator at `/integrations/`. The tile URL, layers and
+properties external sites can rely on are also in [docs/tile-contract.md](docs/tile-contract.md).
 
 ## Quick start (dev)
 

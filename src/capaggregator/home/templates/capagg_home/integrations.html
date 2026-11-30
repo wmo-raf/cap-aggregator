@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}Integrations — CAP Aggregator{% endblock %}
+
+{% block meta %}
+    <meta name="description" content="How to show CAP Aggregator alerts on your own site: a geomanager map layer, or vector tiles in any MapLibre or Mapbox client.">
+{% endblock %}
+
+{% block content %}
+<article class="mx-auto flex max-w-3xl flex-col gap-12">
+    <header class="flex flex-col gap-3">
+        <h1 class="text-3xl font-semibold">Integrations</h1>
+        <p class="text-muted-foreground">
+            Show the alerts collected here on your own site. The alerts are served as public vector
+            tiles, always resolved to their current state: an update replaces the alert it refers to,
+            and a cancelled or expired alert disappears.
+        </p>
+        <nav aria-label="On this page">
+            <ul class="doc-notes">
+                <li><a class="underline underline-offset-2" href="#geomanager">Geomanager</a>: add the alerts as a map layer on a geomanager site such as ClimWeb</li>
+                <li><a class="underline underline-offset-2" href="#vector-tiles">Vector tiles</a>: use the tiles in any MapLibre or Mapbox client</li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="geomanager" class="doc-section" aria-labelledby="geomanager-heading">
+        <div class="flex flex-col gap-2">
+            <h2 id="geomanager-heading" class="text-2xl font-semibold">Geomanager</h2>
+            <p class="text-muted-foreground">
+                Adds the current alerts as a map layer on a
+                <a class="underline underline-offset-2" href="https://github.com/wmo-raf/geomanager" target="_blank" rel="noopener">geomanager</a>
+                site such as ClimWeb. It uses geomanager's existing <em>XYZ Vector Tile Layer</em> type,
+                so nothing needs installing.
+            </p>
+        </div>
+
+        <ol class="doc-steps">
+            <li>
+                <h3 class="font-semibold">Create the dataset</h3>
+                <p class="mt-1 text-sm text-muted-foreground">In the geomanager admin, add a dataset with:</p>
+                <dl class="doc-fields">
+                    <div>
+                        <dt>Category / Sub category</dt>
+                        <dd>Whichever fits your site. Create one first if none exists; a dataset cannot be saved without them.</dd>
+                    </div>
+                    <div>
+                        <dt>Layer type</dt>
+                        <dd>XYZ Vector Tile Layer</dd>
+                    </div>
+                    <div>
+                        <dt>Multi-temporal</dt>
+                        <dd>Unticked. The layer shows alerts in effect now; there is no time slider.</dd>
+                    </div>
+                </dl>
+            </li>
+
+            <li>
+                <h3 class="font-semibold">Create the layer</h3>
+                <p class="mt-1 text-sm text-muted-foreground">On that dataset, create a layer with:</p>
+                <dl class="doc-fields">
+                    <div>
+                        <dt>Base Tile url</dt>
+                        <dd class="doc-copy-row">
+                            <code class="doc-code" id="geomanager-tile-url">{{ tile_url }}</code>
+                            <button type="button" class="doc-copy-button" data-copy-target="geomanager-tile-url">Copy</button>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Static Query Params (optional)</dt>
+                        <dd>
+                            To show one country's alerts only, add key <code class="doc-code">country</code> with the
+                            ISO two-letter code as its value, e.g. <code class="doc-code">ke</code>. For several
+                            countries use <code class="doc-code">ke,ug,tz</code>. Leave empty for all countries.
+                            Only real alerts (<code class="doc-code">status=Actual</code>) are served unless you
+                            ask otherwise, so no status param is needed.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Use Render Layers JSON</dt>
+                        <dd>Ticked.</dd>
+                    </div>
+                    <div>
+                        <dt>Layers Configuration</dt>
+                        <dd>
+                            Paste the JSON below unchanged. Do not add an <code class="doc-code">id</code> to the
+                            layers (they stop being clickable) and keep the opacities as plain numbers.
+                        </dd>
+                    </div>
+                </dl>
+                <div class="mt-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Layers Configuration</span>
+                        <button type="button" class="doc-copy-button" data-copy-target="geomanager-render-layers">Copy JSON</button>
+                    </div>
+                    <pre class="doc-code-block" tabindex="0"><code id="geomanager-render-layers">{{ render_layers_json }}</code></pre>
+                </div>
+            </li>
+
+            <li>
+                <h3 class="font-semibold">Add the legend</h3>
+                <p class="mt-1 text-sm text-muted-foreground">
+                    Add a <strong>Custom Legend</strong> of type <em>basic</em> with these items:
+                </p>
+                <div class="doc-table-wrap mt-2">
+                    <table class="doc-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Value</th>
+                            <th scope="col">Color</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in legend %}
+                            <tr>
+                                <td>{{ item.value }}</td>
+                                <td>
+                                    <span class="inline-flex items-center gap-2">
+                                        <span class="severity-dot severity-dot--{{ item.value|lower }}" aria-hidden="true"></span>
+                                        <code class="doc-code">{{ item.color }}</code>
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </li>
+
+            <li>
+                <h3 class="font-semibold">Configure the popup</h3>
+                <p class="mt-1 text-sm text-muted-foreground">
+                    Under <strong>Map Popup Configuration</strong> add these fields, all of data type <em>String</em>:
+                </p>
+                <div class="doc-table-wrap mt-2">
+                    <table class="doc-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Data Key</th>
+                            <th scope="col">Popup Label</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for field in popup_fields %}
+                            <tr>
+                                <td><code class="doc-code">{{ field.key }}</code></td>
+                                <td>{{ field.label }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </li>
+        </ol>
+
+        <div class="flex flex-col gap-3">
+            <h3 class="text-lg font-semibold">What to expect</h3>
+            <ul class="doc-notes">
+                <li>
+                    <strong>Freshness:</strong> tiles are at most a minute or two old when they load, but the
+                    map viewer does not reload them by itself. An alert that expires while the map is open
+                    stays visible until the user pans, zooms or reloads the page.
+                </li>
+                <li>
+                    <strong>Expires</strong> shows as a raw UTC timestamp
+                    (<code class="doc-code">2026-12-03 06:00:00+00</code>); the popup does not format dates.
+                </li>
+                <li>
+                    <strong>No link to the full alert</strong> from the popup yet. The alert's page is
+                    <code class="doc-code">{{ alert_page_url }}</code>, where <code class="doc-code">chain</code>
+                    is a property on every feature.
+                </li>
+                <li>
+                    <strong>Country filter:</strong> an alert belongs to the country of the authority that
+                    issued it. A neighbouring country's alert that crosses the border does not appear under
+                    your country's filter.
+                </li>
+                <li>
+                    <strong>Admin preview shows the popup twice:</strong> geomanager's layer preview opens one
+                    popup per style layer under the click (fill and outline). They are identical; close one.
+                </li>
+                <li>
+                    <strong>Edits not showing:</strong> geomanager caches its layer list. If a change to the
+                    layer does not appear in the map viewer, clear the site cache.
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="vector-tiles" class="doc-section" aria-labelledby="vector-tiles-heading">
+        <div class="flex flex-col gap-2">
+            <h2 id="vector-tiles-heading" class="text-2xl font-semibold">Vector tiles</h2>
+            <p class="text-muted-foreground">
+                The same tiles work in any client that reads Mapbox Vector Tiles, such as MapLibre GL or
+                Mapbox GL. The names on this page are stable: new properties, parameters and layers may be
+                added, but existing ones are not renamed or removed.
+            </p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+            <h3 class="text-lg font-semibold">Endpoint</h3>
+            <p class="doc-copy-row">
+                <code class="doc-code" id="vector-tiles-url">{{ tile_url }}</code>
+                <button type="button" class="doc-copy-button" data-copy-target="vector-tiles-url">Copy</button>
+            </p>
+            <ul class="doc-notes">
+                <li>Mapbox Vector Tile (<code class="doc-code">application/x-protobuf</code>); an empty tile is <code class="doc-code">204</code>.</li>
+                <li>Public: no authentication, and any origin may request it.</li>
+                <li>Cached for 60 seconds, so a tile is at most a minute or two behind the alert state.</li>
+                <li>
+                    Any zoom is served. Geometry is simplified up to zoom 8 and full detail above it;
+                    clients that can should declare <code class="doc-code">maxzoom: 14</code> on the source and overzoom.
+                </li>
+            </ul>
+        </div>
+
+        <div class="flex flex-col gap-3">
+            <h3 class="text-lg font-semibold">What a tile contains</h3>
+            <p class="text-sm">
+                One feature per alert as currently resolved, restricted to alerts in effect at the
+                requested instant (<code class="doc-code">effective &lt;= t &lt; expires</code>) and not cancelled.
+            </p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+            <h3 class="text-lg font-semibold">Query parameters</h3>
+            <p class="text-sm">
+                All optional. List parameters are comma-separated and match exactly, in CAP casing
+                (<code class="doc-code">Severe</code>, not <code class="doc-code">severe</code>).
+            </p>
+            <div class="doc-table-wrap">
+                <table class="doc-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Param</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Default</th>
+                        <th scope="col">Meaning</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for param in query_params %}
+                        <tr>
+                            <td><code class="doc-code">{{ param.name }}</code></td>
+                            <td>{{ param.type }}</td>
+                            <td>{{ param.default|default:"—" }}</td>
+                            <td>{{ param.meaning }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-3">
+            <h3 class="text-lg font-semibold">Layers and properties</h3>
+            <h4 class="font-semibold"><code class="doc-code">alerts</code> (polygons)</h4>
+            <div class="doc-table-wrap">
+                <table class="doc-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Property</th>
+                        <th scope="col">Notes</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for property in alert_properties %}
+                        <tr>
+                            <td>
+                                {% for name in property.names %}<code class="doc-code">{{ name }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}
+                            </td>
+                            <td>{{ property.notes }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-sm">
+                The alert's page is <code class="doc-code">{{ alert_page_url }}</code>.
+            </p>
+
+            <h4 class="mt-2 font-semibold"><code class="doc-code">alert_centroids</code> (points)</h4>
+            <p class="text-sm">
+                One point per alert, for keeping small alerts visible at low zoom. Properties:
+                {% for name in centroid_properties %}<code class="doc-code">{{ name }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}.
+            </p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+            <h3 class="text-lg font-semibold">Severity colours</h3>
+            <p class="text-sm">
+                Not part of the tiles, but what this site's own map uses (MeteoAlarm convention):
+            </p>
+            <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                {% for item in legend %}
+                    <li class="inline-flex items-center gap-2">
+                        <span class="severity-dot severity-dot--{{ item.value|lower }}" aria-hidden="true"></span>
+                        {{ item.value }} <code class="doc-code">{{ item.color }}</code>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+</article>
+{% endblock %}

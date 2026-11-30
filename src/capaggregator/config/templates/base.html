@@ -21,6 +21,9 @@
             <a href="{% url 'explorer' %}" class="text-muted-foreground transition-colors hover:text-foreground">
                 Explorer
             </a>
+            <a href="{% url 'integrations' %}" class="text-muted-foreground transition-colors hover:text-foreground">
+                Integrations
+            </a>
             <button type="button" data-theme-toggle
                     class="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
                     aria-label="Toggle dark mode">
@@ -41,6 +44,7 @@
             v{{ CAPAGG_VERSION }}</p>
         <nav class="flex gap-4" aria-label="Footer">
             <a href="{% url 'explorer' %}" class="transition-colors hover:text-foreground">Explorer</a>
+            <a href="{% url 'integrations' %}" class="transition-colors hover:text-foreground">Integrations</a>
         </nav>
     </div>
 </footer>
