@@ -1,0 +1,55 @@
+[
+  {
+    "type": "fill",
+    "source-layer": "alerts",
+    "paint": {
+      "fill-color": [
+        "match",
+        ["downcase", ["coalesce", ["get", "severity"], ""]],
+        "extreme", "#d42d41",
+        "severe", "#f08c11",
+        "moderate", "#f4cf00",
+        "minor", "#399cc7",
+        "#82a8df"
+      ],
+      "fill-opacity": 0.45
+    }
+  },
+  {
+    "type": "line",
+    "source-layer": "alerts",
+    "paint": {
+      "line-color": [
+        "match",
+        ["downcase", ["coalesce", ["get", "severity"], ""]],
+        "extreme", "#d42d41",
+        "severe", "#f08c11",
+        "moderate", "#f4cf00",
+        "minor", "#399cc7",
+        "#82a8df"
+      ],
+      "line-width": 1,
+      "line-opacity": 0.9
+    }
+  },
+  {
+    "type": "circle",
+    "source-layer": "alert_centroids",
+    "maxzoom": 4,
+    "paint": {
+      "circle-color": [
+        "match",
+        ["downcase", ["coalesce", ["get", "severity"], ""]],
+        "extreme", "#d42d41",
+        "severe", "#f08c11",
+        "moderate", "#f4cf00",
+        "minor", "#399cc7",
+        "#82a8df"
+      ],
+      "circle-radius": 4,
+      "circle-stroke-width": 1,
+      "circle-stroke-color": "#ffffff",
+      "circle-opacity": 0.9
+    }
+  }
+]

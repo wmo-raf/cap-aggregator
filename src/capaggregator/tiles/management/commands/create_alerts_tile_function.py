@@ -10,9 +10,17 @@ resolved alerts as vector tiles. Martin calls it via:
         &certainty=Observed,Likely
         &category=Met
         &msg_type=Alert,Update
-        &status=Actual
+        &status=Actual                     (default Actual — see below)
         &country=ke
         &event=flood
+
+`status` is the one filter with a default: a URL that omits it gets
+status=Actual only, so an external consumer pasting the bare URL can never
+render Test/Exercise alerts. Ask for those explicitly (`status=Test`).
+
+This URL, the two layer names, the property names and the query params are a
+public contract — docs/tile-contract.md. External sites style and build popups
+against them, so changes must be additive.
 
 Two MVT layers per tile:
   - alerts          polygon fills (simplification by zoom: geom_z5 / geom_z8 / geom)
@@ -50,7 +58,10 @@ DECLARE
     f_certainty text[] := string_to_array(NULLIF(query_params->>'certainty', ''), ',');
     f_category  text[] := string_to_array(NULLIF(query_params->>'category', ''), ',');
     f_msg_type  text[] := string_to_array(NULLIF(query_params->>'msg_type', ''), ',');
-    f_status    text[] := string_to_array(NULLIF(query_params->>'status', ''), ',');
+    f_status    text[] := COALESCE(
+                        string_to_array(NULLIF(query_params->>'status', ''), ','),
+                        ARRAY['Actual']
+                    );
     f_country   text[] := string_to_array(lower(NULLIF(query_params->>'country', '')), ',');
     f_event     text   := NULLIF(query_params->>'event', '');
     tile_env    geometry := ST_TileEnvelope(z, x, y);
@@ -74,6 +85,7 @@ BEGIN
             r.expires,
             r.onset,
             a.slug          AS authority,
+            a.name          AS authority_name,
             -- choose simplification level by zoom
             CASE WHEN z <= 5 THEN COALESCE(r.geom_z5, r.geom)
                  WHEN z <= 8 THEN COALESCE(r.geom_z8, r.geom)
@@ -90,7 +102,7 @@ BEGIN
           AND (f_urgency   IS NULL OR r.urgency   = ANY(f_urgency))
           AND (f_certainty IS NULL OR r.certainty = ANY(f_certainty))
           AND (f_msg_type  IS NULL OR r.msg_type  = ANY(f_msg_type))
-          AND (f_status    IS NULL OR r.status    = ANY(f_status))
+          AND r.status = ANY(f_status)
           AND (f_category  IS NULL OR r.categories::text[] && f_category)
           AND (f_country   IS NULL OR r.countries::text[]  && f_country)
           AND (f_event     IS NULL OR r.event ILIKE '%%' || f_event || '%%')
@@ -101,7 +113,7 @@ BEGIN
         FROM (
             SELECT
                 id, chain, event, headline, msg_type, status, severity, urgency,
-                certainty, authority,
+                certainty, authority, authority_name,
                 array_to_string(countries, ',')  AS countries,
                 array_to_string(categories, ',') AS categories,
                 effective, expires, onset,
@@ -114,7 +126,8 @@ BEGIN
         SELECT ST_AsMVT(q.*, 'alert_centroids', 4096, 'mvt_geom') AS mvt
         FROM (
             SELECT
-                id, chain, event, severity, urgency, certainty,
+                id, chain, event, headline, severity, urgency, certainty,
+                authority_name, expires,
                 ST_AsMVTGeom(ST_Transform(centroid, 3857), tile_env, 4096, 64, true) AS mvt_geom
             FROM candidates
             WHERE centroid IS NOT NULL

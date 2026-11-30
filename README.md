@@ -18,6 +18,10 @@ instances (and any CAP ATOM/RSS feed) into one authoritative, queryable, visual 
 
 See [docs/design.md](docs/design.md) for the full design.
 
+To show the alerts on a geomanager / ClimWeb map, see
+[docs/geomanager-layer.md](docs/geomanager-layer.md); the tile URL, layers and properties external
+sites can rely on are in [docs/tile-contract.md](docs/tile-contract.md).
+
 ## Quick start (dev)
 
 ```bash

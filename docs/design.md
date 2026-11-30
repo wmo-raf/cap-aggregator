@@ -249,10 +249,14 @@ One function serves everything:
 
 ```
 GET /tiles/alerts/{z}/{x}/{y}
-    ?t=2026-07-06T12:00:00Z        -- point in time (default: now, rounded to 5-min bucket)
+    ?t=2026-07-06T12:00:00Z        -- point in time (default: now; clients round to a 1-min bucket)
     &severity=Severe,Extreme       -- optional CSV filters on resolved state
     &urgency=&certainty=&category=&msg_type=&status=&country=&event=
 ```
+
+`status` defaults to `Actual`. The URL, layer names, properties and params are a public contract
+for external map sites — see [tile-contract.md](tile-contract.md) and, for geomanager/ClimWeb,
+[geomanager-layer.md](geomanager-layer.md).
 
 `capagg_alerts_tile(z, x, y, query_params json)` selects from `ResolvedAlert` where
 `tstzrange(effective, expires) @> t` plus filters, chooses `geom_z5/geom_z8/geom` by zoom, and
@@ -413,4 +417,4 @@ exposed-population counter during animation).
 - Retention: raw XML kept indefinitely (small); resolved-state history partitioning once volume
   is known.
 - Multi-language search ranking; Accept-Language selection for default info block.
-- Tile bucket size (5 min) vs animation smoothness — revisit with real data.
+- Tile bucket size (currently 1 min) vs animation smoothness — revisit with real data.
