@@ -12,6 +12,8 @@ Replace `<aggregator-host>` with the aggregator you are connecting to.
 
 In the geomanager admin, add a dataset with:
 
+- **Category / Sub category:** whichever fits your site (create one first if
+  none exists; a dataset cannot be saved without them).
 - **Layer type:** XYZ Vector Tile Layer
 - **Multi-temporal:** unticked. The layer shows alerts in effect now; there is
   no time slider.
@@ -70,5 +72,8 @@ Under **Map Popup Configuration** add these fields, all of data type *String*:
 - **Country filter:** an alert belongs to the country of the authority that
   issued it. A neighbouring country's alert that crosses the border does not
   appear under your country's filter.
+- **Admin preview shows the popup twice:** geomanager's layer preview opens
+  one popup per style layer under the click (fill and outline). They are
+  identical; close one.
 - **Edits not showing:** geomanager caches its layer list; if a change to the
   layer does not appear in the map viewer, clear the site cache.
