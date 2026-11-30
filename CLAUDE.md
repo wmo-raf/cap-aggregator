@@ -102,5 +102,11 @@ Check these when the task touches the relevant area:
   (transport model, lineage resolution, storage schema, serving, validation
   layers, admin, frontend, phasing, open questions). The source of *intent*; parts
   are still aspirational.
+- **[docs/tile-contract.md](docs/tile-contract.md)** — Read before changing the
+  tile function, its query params or properties. External sites build against
+  them; changes must be additive. [docs/geomanager-layer.md](docs/geomanager-layer.md)
+  is the recipe for adding the layer to a geomanager site, and
+  `frontend/geomanager/render-layers.json` (kept in step with our own map style
+  by a Vitest spec) is what admins paste.
 - **[README.md](README.md)** — quick start and how an NMHS connects a cap-composer
   instance (creating a Source Authority, issuing MQTT credentials).
