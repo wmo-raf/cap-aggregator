@@ -82,21 +82,13 @@ class AlertDetailTests(TestCase):
 
         self.assertNotContains(response, "alert-status-banner")
 
-    def test_detail_links_to_the_raw_cap_xml_of_the_latest_message(self):
-        chain = create_event_chain(self.authority)
-        xml_url = reverse("alert_xml", args=[chain.pk])
-
-        response = self.detail(chain)
-
-        self.assertContains(response, xml_url)
-
     def test_xml_endpoint_serves_the_original_signed_cap_document(self):
         chain = create_event_chain(self.authority, xml='<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>abc</identifier></alert>')
 
         response = self.client.get(reverse("alert_xml", args=[chain.pk]))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.headers["Content-Type"], "application/xml")
+        self.assertEqual(response.headers["Content-Type"], "application/xml; charset=utf-8")
         self.assertIn("urn:oasis:names:tc:emergency:cap:1.2", response.content.decode())
 
     def test_xml_endpoint_404s_for_unknown_chain(self):
@@ -158,3 +150,129 @@ class AlertDetailTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Flooding now subsiding")
         self.assertNotContains(response, "Flooding expected along the coast")
+
+
+# What authorities really send: an XSL pointer at their own site, which a
+# browser will not apply cross-origin — it paints a blank page instead.
+STYLESHEET_PI = '<?xml-stylesheet type="text/xsl" href="https://met.example/cap-alert-style.xsl"?>'
+STYLED_XML = (
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    f"{STYLESHEET_PI}\n"
+    '<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>abc</identifier></alert>'
+)
+
+
+class RawCapXmlTests(TestCase):
+    def setUp(self):
+        self.authority = create_source_authority(name="Kenya Met")
+        self.chain = create_event_chain(self.authority, xml=STYLED_XML, identifier="urn:oid:2.49.0.1.404/a b?")
+        self.alert = self.chain.latest_alert
+
+    def test_detail_page_links_to_the_viewer_not_the_bare_xml(self):
+        response = self.client.get(reverse("alert_detail", args=[self.chain.pk]))
+
+        self.assertContains(response, f'href="{reverse("alert_source", args=[self.chain.pk])}"')
+        self.assertNotContains(response, f'href="{reverse("alert_xml", args=[self.chain.pk])}"')
+
+    def test_version_page_links_to_its_own_viewer(self):
+        response = self.client.get(reverse("alert_version", args=[self.chain.pk, self.alert.pk]))
+
+        self.assertContains(response, reverse("alert_version_source", args=[self.chain.pk, self.alert.pk]))
+
+    def test_viewer_shows_the_xml_as_text_including_the_stylesheet_line(self):
+        for url in (
+            reverse("alert_source", args=[self.chain.pk]),
+            reverse("alert_version_source", args=[self.chain.pk, self.alert.pk]),
+        ):
+            response = self.client.get(url)
+
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.headers["Content-Type"].startswith("text/html"))
+            self.assertContains(response, "&lt;?xml-stylesheet")
+            self.assertContains(response, "&lt;identifier&gt;abc&lt;/identifier&gt;")
+            self.assertNotContains(response, STYLESHEET_PI)
+            self.assertContains(response, 'content="noindex"')
+
+    def test_viewer_indents_the_xml_for_reading_and_says_so(self):
+        response = self.client.get(reverse("alert_source", args=[self.chain.pk]))
+
+        self.assertContains(response, "\n  &lt;identifier&gt;abc&lt;/identifier&gt;\n&lt;/alert&gt;")
+        self.assertContains(response, "Indented here for reading")
+
+    def test_viewer_keeps_the_declaration_and_stylesheet_line_on_lines_of_their_own(self):
+        response = self.client.get(reverse("alert_source", args=[self.chain.pk]))
+
+        self.assertContains(
+            response,
+            "&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;\n&lt;?xml-stylesheet",
+        )
+        self.assertContains(response, "?&gt;\n&lt;alert xmlns=")
+
+    def test_viewer_leaves_element_text_untouched_when_indenting(self):
+        text = "line one\n  \u2022 line two  "
+        chain = create_event_chain(
+            self.authority, xml=f"<alert><info><instruction>{text}</instruction></info></alert>"
+        )
+
+        response = self.client.get(reverse("alert_source", args=[chain.pk]))
+
+        self.assertContains(response, f"&lt;instruction&gt;{text}&lt;/instruction&gt;")
+
+    def test_viewer_falls_back_to_the_stored_text_when_the_xml_will_not_parse(self):
+        chain = create_event_chain(self.authority, xml="<alert><identifier>abc</alert>")
+
+        response = self.client.get(reverse("alert_source", args=[chain.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "&lt;alert&gt;&lt;identifier&gt;abc&lt;/alert&gt;")
+        self.assertNotContains(response, "Indented here for reading")
+
+    def test_viewer_download_button_targets_the_matching_verbatim_endpoint(self):
+        response = self.client.get(reverse("alert_version_source", args=[self.chain.pk, self.alert.pk]))
+
+        self.assertContains(
+            response, reverse("alert_version_xml", args=[self.chain.pk, self.alert.pk]) + "?download=1"
+        )
+
+    def test_verbatim_endpoints_serve_the_stored_document_unchanged(self):
+        for url in (
+            reverse("alert_xml", args=[self.chain.pk]),
+            reverse("alert_version_xml", args=[self.chain.pk, self.alert.pk]),
+        ):
+            response = self.client.get(url)
+
+            self.assertEqual(response.content.decode(), STYLED_XML)
+            self.assertEqual(response.headers["Content-Type"], "application/xml; charset=utf-8")
+            self.assertEqual(response.headers["X-Robots-Tag"], "noindex")
+            self.assertNotIn("Content-Disposition", response.headers)
+
+    def test_download_sets_an_attachment_header_with_a_safe_filename(self):
+        response = self.client.get(reverse("alert_xml", args=[self.chain.pk]) + "?download=1")
+
+        self.assertEqual(
+            response.headers["Content-Disposition"], 'attachment; filename="urn-oid-2.49.0.1.404-a-b.xml"'
+        )
+        self.assertEqual(response.content.decode(), STYLED_XML)
+
+    def test_download_filename_falls_back_when_the_identifier_has_no_safe_characters(self):
+        self.alert.identifier = '"/\\'
+        self.alert.save(update_fields=["identifier"])
+
+        response = self.client.get(reverse("alert_xml", args=[self.chain.pk]) + "?download=1")
+
+        self.assertEqual(
+            response.headers["Content-Disposition"], f'attachment; filename="alert-{self.alert.pk}.xml"'
+        )
+
+    def test_message_from_another_chain_404s(self):
+        stranger = create_event_chain(self.authority).latest_alert
+
+        for name in ("alert_version_xml", "alert_version_source"):
+            response = self.client.get(reverse(name, args=[self.chain.pk, stranger.pk]))
+
+            self.assertEqual(response.status_code, 404)
+
+    def test_unknown_chain_404s_on_the_viewer(self):
+        response = self.client.get(reverse("alert_source", args=[999999]))
+
+        self.assertEqual(response.status_code, 404)
