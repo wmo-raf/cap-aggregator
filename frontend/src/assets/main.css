@@ -165,6 +165,14 @@
     @apply text-sm;
   }
 
+  /* Raw CAP XML viewer: the stored document, shown as text */
+  .alert-source {
+    @apply max-h-[70vh] overflow-auto rounded-lg border border-border bg-card p-4 font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap text-card-foreground;
+  }
+  .alert-source-download {
+    @apply rounded-md border border-border bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-accent hover:text-accent-foreground;
+  }
+
   .alert-area-map {
     @apply h-72 w-full rounded-lg border border-border;
   }
